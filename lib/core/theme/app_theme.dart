@@ -355,15 +355,23 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor:
-            isDark ? const Color(0xFF272B34) : const Color(0xFF18181B),
-        contentTextStyle: const TextStyle(
-          color: Colors.white,
+        elevation: isDark ? 4 : 8,
+        backgroundColor: isDark ? const Color(0xFF23262F) : p.surface,
+        contentTextStyle: TextStyle(
+          color: p.textPrimary,
           fontSize: 13.5,
           fontWeight: FontWeight.w500,
         ),
         actionTextColor: p.adaptiveAccent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.12)
+                : Colors.black.withValues(alpha: 0.08),
+            width: 1,
+          ),
+        ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: p.surface,

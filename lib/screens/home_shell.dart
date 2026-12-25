@@ -40,12 +40,13 @@ class _HomeShellState extends State<HomeShell> {
         ..clearSnackBars()
         ..showSnackBar(
           SnackBar(
-            duration: const Duration(seconds: 6),
+            duration: const Duration(seconds: 5),
+            margin: const EdgeInsets.fromLTRB(18, 0, 18, 14),
             content: Text(
-              '已自动合并 ${c.mergeWindowMinutes} 分钟内的频繁称重（第 ${event.mergedCount} 次）',
+              '已合并 ${c.mergeWindowMinutes} 分钟内称重（第 ${event.mergedCount} 次）',
             ),
             action: SnackBarAction(
-              label: '拆分为独立记录',
+              label: '拆分',
               onPressed: () => c.splitMergedRecord(event),
             ),
           ),

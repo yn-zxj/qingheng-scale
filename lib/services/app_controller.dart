@@ -214,6 +214,7 @@ class AppController extends ChangeNotifier {
   Timer? _stabilizedFallbackTimer;
   ScalePacket? _pendingStabilizedPacket;
   bool _sessionSavedFull = false;
+  bool _sessionSavedWeightOnly = false;
   DateTime? _lastSavedAt;
   String? _lastSavedSig;
 
@@ -454,14 +455,19 @@ class AppController extends ChangeNotifier {
 
   void _handleHumanWeighingPacket(ScalePacket packet) {
     if (packet.weightRemoved) {
-      // If user stepped off after stabilized weight without impedance, commit weight-only now
-      if (_pendingStabilizedPacket != null && !_sessionSavedFull) {
+      // If user stepped off after stabilized weight without impedance, commit weight-only once
+      if (_pendingStabilizedPacket != null &&
+          !_sessionSavedFull &&
+          !_sessionSavedWeightOnly) {
         final pending = _pendingStabilizedPacket!;
         _pendingStabilizedPacket = null;
+        _sessionSavedWeightOnly = true;
         _stabilizedFallbackTimer?.cancel();
+        _stabilizedFallbackTimer = null;
         unawaited(_finalizeHumanPacket(pending));
       }
       _sessionSavedFull = false;
+      _sessionSavedWeightOnly = false;
       _scheduleIdleReset(const Duration(milliseconds: 2200));
       return;
     }
@@ -475,21 +481,28 @@ class AppController extends ChangeNotifier {
       _scheduleIdleReset(const Duration(seconds: 5));
       if (!_sessionSavedFull) {
         _sessionSavedFull = true;
+        _sessionSavedWeightOnly = true;
         _stabilizedFallbackTimer?.cancel();
+        _stabilizedFallbackTimer = null;
         _pendingStabilizedPacket = null;
         unawaited(_finalizeHumanPacket(packet));
       }
     } else if (packet.isStabilized) {
       _liveStage = ScaleReadingStage.stabilizedMeasuringFat;
       _scheduleIdleReset(const Duration(seconds: 9));
-      if (!_sessionSavedFull) {
+      if (!_sessionSavedFull && !_sessionSavedWeightOnly) {
         _pendingStabilizedPacket = packet;
         _stabilizedFallbackTimer ??=
-            Timer(const Duration(milliseconds: 7200), () {
-          if (_sessionSavedFull || _pendingStabilizedPacket == null) return;
+            Timer(const Duration(milliseconds: 8500), () {
+          if (_sessionSavedFull ||
+              _sessionSavedWeightOnly ||
+              _pendingStabilizedPacket == null) {
+            return;
+          }
           final p = _pendingStabilizedPacket!;
           _pendingStabilizedPacket = null;
           _stabilizedFallbackTimer = null;
+          _sessionSavedWeightOnly = true;
           unawaited(_finalizeHumanPacket(p));
         });
       }
@@ -497,6 +510,7 @@ class AppController extends ChangeNotifier {
       // Unstable live readings streaming in — show IMMEDIATELY!
       _liveStage = ScaleReadingStage.measuring;
       _sessionSavedFull = false;
+      _sessionSavedWeightOnly = false;
       _stabilizedFallbackTimer?.cancel();
       _stabilizedFallbackTimer = null;
       _pendingStabilizedPacket = null;

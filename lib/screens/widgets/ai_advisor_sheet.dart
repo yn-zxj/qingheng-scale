@@ -690,34 +690,37 @@ class _IntelligentReportView extends StatelessWidget {
             ),
           ),
 
-        // 2. Quantitative Daily Action KPI Strip (Calories + Water)
+        // 2. Quantitative Daily Action KPI Strip (Uniform height & locked typography)
         if (report.dailyKcal.isNotEmpty || report.dailyWater.isNotEmpty) ...[
           const SizedBox(height: 12),
-          Row(
-            children: [
-              if (report.dailyKcal.isNotEmpty)
-                Expanded(
-                  child: _MiniKpiCard(
-                    icon: LucideIcons.flame,
-                    label: '每日建议热量',
-                    value: report.dailyKcal,
-                    tint: p.warning,
-                    softTint: p.warningSoft,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (report.dailyKcal.isNotEmpty)
+                  Expanded(
+                    child: _MiniKpiCard(
+                      icon: LucideIcons.flame,
+                      label: '每日建议热量',
+                      rawValue: report.dailyKcal,
+                      tint: p.warning,
+                      softTint: p.warningSoft,
+                    ),
                   ),
-                ),
-              if (report.dailyKcal.isNotEmpty && report.dailyWater.isNotEmpty)
-                const SizedBox(width: 10),
-              if (report.dailyWater.isNotEmpty)
-                Expanded(
-                  child: _MiniKpiCard(
-                    icon: LucideIcons.droplets,
-                    label: '每日建议饮水',
-                    value: report.dailyWater,
-                    tint: p.info,
-                    softTint: p.infoSoft,
+                if (report.dailyKcal.isNotEmpty && report.dailyWater.isNotEmpty)
+                  const SizedBox(width: 10),
+                if (report.dailyWater.isNotEmpty)
+                  Expanded(
+                    child: _MiniKpiCard(
+                      icon: LucideIcons.droplets,
+                      label: '每日建议饮水',
+                      rawValue: report.dailyWater,
+                      tint: p.info,
+                      softTint: p.infoSoft,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
 
@@ -897,29 +900,43 @@ class _MiniKpiCard extends StatelessWidget {
   const _MiniKpiCard({
     required this.icon,
     required this.label,
-    required this.value,
+    required this.rawValue,
     required this.tint,
     required this.softTint,
   });
 
   final IconData icon;
   final String label;
-  final String value;
+  final String rawValue;
   final Color tint;
   final Color softTint;
+
+  /// Splits any trailing parenthetical note (e.g. "1700~1900 kcal（温和缺口）")
+  /// so the primary number always renders at identical font size across both cards.
+  (String main, String? note) _splitValue(String text) {
+    final trimmed = text.trim();
+    final match = RegExp(r'^([^（(]+?)\s*[（(](.+)[）)]$').firstMatch(trimmed);
+    if (match != null) {
+      return (match.group(1)!.trim(), match.group(2)!.trim());
+    }
+    return (trimmed, null);
+  }
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final (mainVal, note) = _splitValue(rawValue);
+
     return Container(
-      padding: const EdgeInsets.all(13),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: p.surfaceSubtle,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(15),
         border: Border.all(color: p.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             children: [
@@ -939,24 +956,40 @@ class _MiniKpiCard extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11.5, color: p.textMuted),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: p.textMuted,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              style: AppTheme.monoNumeric(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                color: p.textPrimary,
-              ),
+          const SizedBox(height: 10),
+          Text(
+            mainVal,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTheme.monoNumeric(
+              fontSize: 16,
+              height: 1.2,
+              fontWeight: FontWeight.w800,
+              color: p.textPrimary,
             ),
           ),
+          if (note != null && note.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              note,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                height: 1.35,
+                color: p.textMuted,
+              ),
+            ),
+          ],
         ],
       ),
     );

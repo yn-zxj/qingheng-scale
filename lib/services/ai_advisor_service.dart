@@ -287,8 +287,8 @@ class AiAdvisorService {
 请严格输出一个完整、合法的 JSON 对象（不要用 Markdown 代码块包裹，不要输出多余文字），每条建议精炼在 35~75 字以内，确保 JSON 完整闭合：
 {
   "summary": "2句话以内的整体评估，直击最核心改善重点",
-  "daily_kcal": "每日推荐摄入热量区间，如 1800~2000 kcal",
-  "daily_water": "每日推荐饮水量，如 2.2~2.5 L",
+  "daily_kcal": "仅写简洁数值区间，如 1700~1900 kcal（严禁附加括号说明）",
+  "daily_water": "仅写简洁数值区间，如 2.2~2.5 L（严禁附加括号说明）",
   "indicators": [
     {"metric": "指标名", "analysis": "简明成因与影响", "action": "一句可执行调整方向"}
   ],
