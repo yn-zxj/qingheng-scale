@@ -4,6 +4,7 @@ import 'package:qingheng_scale/main.dart';
 import 'package:qingheng_scale/models/body_metrics.dart';
 import 'package:qingheng_scale/models/scale_packet.dart';
 import 'package:qingheng_scale/models/user_profile.dart';
+import 'package:qingheng_scale/services/ai_advisor_service.dart';
 import 'package:qingheng_scale/services/app_controller.dart';
 import 'package:qingheng_scale/services/ble_scale_service.dart';
 import 'package:qingheng_scale/services/database_service.dart';
@@ -131,6 +132,23 @@ void main() {
       expect(rec.minHealthyKg, closeTo(56.7, 0.5));
       expect(rec.maxHealthyKg, closeTo(73.2, 0.5));
       expect(user.effectiveTargetWeightKg, rec.recommendedKg);
+    });
+
+    test('AI report parser recovers truncated JSON cleanly into structured UI',
+        () {
+      const truncatedJson = '''
+{"summary":"整体体脂正常，建议补充饮水与力量训练。","daily_kcal":"1800~2000 kcal","daily_water":"2.2~2.5 L","indicators":[{"metric":"水分率","analysis":"当前54.9%略低于建议区间","action":"每日分次喝够2.2L温水"}],"diet_tips":["三餐均衡搭配优质蛋白","每天保证300ml奶类补钙"],"exercise_tips":["每周3次全身力量训练","作息与久坐：''';
+
+      final report = AiAdvisorService.parseReport(truncatedJson, 'deepseek-flash');
+      expect(report.isStructured, isTrue);
+      expect(report.wasTruncatedRecovered, isTrue);
+      expect(report.summary, contains('整体体脂正常'));
+      expect(report.dailyKcal, '1800~2000 kcal');
+      expect(report.dailyWater, '2.2~2.5 L');
+      expect(report.indicators.length, 1);
+      expect(report.indicators.first.metric, '水分率');
+      expect(report.dietTips.length, 2);
+      expect(report.exerciseTips.length, 1);
     });
   });
 

@@ -324,13 +324,18 @@ class ToolsTab extends StatelessWidget {
                                     ],
                                   ),
                                   const SizedBox(height: 3),
-                                  Text(
-                                    '${u.sexLabel} · ${u.heightCm.toStringAsFixed(0)} cm · ${u.age} 岁'
-                                    '${refW != null ? ' · 参考 ${c.formatWeight(refW)} ${c.unitLabel()}' : ''}',
-                                    style: AppTheme.monoNumeric(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      color: p.textMuted,
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      '${u.sexLabel} · ${u.heightCm.toStringAsFixed(0)}cm · ${u.age}岁'
+                                      '${refW != null ? ' · 参考 ${c.formatWeight(refW)}${c.unitLabel()}' : ''}',
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        color: p.textMuted,
+                                        fontFeatures: AppTheme.tabularFeatures,
+                                      ),
                                     ),
                                   ),
                                 ],

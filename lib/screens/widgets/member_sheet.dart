@@ -378,56 +378,79 @@ class _MemberEditorSheetState extends State<_MemberEditorSheet> {
                         }
                       },
                       decoration: InputDecoration(
-                        labelText: _userEditedTarget
-                            ? '目标体重 ($unitStr · 自定义)'
-                            : '目标体重 ($unitStr · 自动推荐)',
+                        labelText: '目标体重 ($unitStr)',
+                        hintText: _userEditedTarget ? '自定义目标' : '已自动推荐',
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
 
-              // Live BMI-based Scientific Recommendation Card
+              // Live BMI-based Scientific Recommendation Card (clean light tint + generous breathing room)
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
-                  color: p.accentSoft.withValues(alpha: p.isDark ? 0.14 : 0.7),
-                  borderRadius: BorderRadius.circular(12),
+                  color: p.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: p.border),
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      LucideIcons.sparkles,
-                      size: 15,
-                      color: p.adaptiveAccent,
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: p.accentSoft,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        LucideIcons.sparkles,
+                        size: 14,
+                        color: p.adaptiveAccent,
+                      ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
-                        '理想目标 ${_fmtNum(rec.recommendedKg, isJin)} $unitStr'
-                        '（BMI ${rec.targetBmi.toStringAsFixed(1)} · 健康区间 '
-                        '${_fmtNum(rec.minHealthyKg, isJin)}–${_fmtNum(rec.maxHealthyKg, isJin)} $unitStr）',
-                        style: AppTheme.monoNumeric(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: p.adaptiveAccent,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '推荐理想目标 ${_fmtNum(rec.recommendedKg, isJin)} $unitStr（BMI ${rec.targetBmi.toStringAsFixed(1)}）',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: p.textPrimary,
+                              fontFeatures: AppTheme.tabularFeatures,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '健康体重区间 ${_fmtNum(rec.minHealthyKg, isJin)} – ${_fmtNum(rec.maxHealthyKg, isJin)} $unitStr，可自由改写',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: p.textMuted,
+                              fontFeatures: AppTheme.tabularFeatures,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     if (_userEditedTarget) ...[
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       ElasticPress(
                         onTap: _applyRecommendedTarget,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
+                            horizontal: 9,
+                            vertical: 5,
                           ),
                           decoration: BoxDecoration(
                             color: p.surface,
                             borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: p.border),
                           ),
                           child: Text(
                             '恢复推荐',
@@ -443,7 +466,7 @@ class _MemberEditorSheetState extends State<_MemberEditorSheet> {
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 26),
 
               SizedBox(
                 width: double.infinity,

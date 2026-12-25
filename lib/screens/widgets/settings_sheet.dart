@@ -668,30 +668,57 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                           ...recent.take(5).map((pkt) {
                             final flags = [
                               pkt.isStabilized ? '稳定' : '波动',
-                              if (pkt.hasImpedance) '阻抗${pkt.impedance}Ω',
+                              if (pkt.hasImpedance) '${pkt.impedance}Ω',
                               if (pkt.weightRemoved) '离秤',
                             ].join('·');
                             final ts =
                                 DateFormat('HH:mm:ss').format(pkt.receivedAt);
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
+                              padding: const EdgeInsets.only(bottom: 8),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    '[$ts] ${pkt.weightKg.toStringAsFixed(2)} kg ($flags) · ${pkt.rssi} dBm',
-                                    style: AppTheme.monoNumeric(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: p.textPrimary,
-                                    ),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.centerLeft,
+                                          child: Text(
+                                            '[$ts] ${pkt.weightKg.toStringAsFixed(2)}kg ($flags)',
+                                            maxLines: 1,
+                                            style: AppTheme.monoNumeric(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w600,
+                                              color: p.textPrimary,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        '${pkt.rssi} dBm',
+                                        maxLines: 1,
+                                        style: AppTheme.monoNumeric(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w500,
+                                          color: p.textMuted,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  Text(
-                                    pkt.rawHex,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontFamily: 'monospace',
-                                      color: p.textMuted,
+                                  const SizedBox(height: 2),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      pkt.rawHex,
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                        fontSize: 10.5,
+                                        fontFamily: 'monospace',
+                                        color: p.textMuted,
+                                      ),
                                     ),
                                   ),
                                 ],

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -45,7 +46,7 @@ class _AiAdvisorSheet extends StatefulWidget {
 class _AiAdvisorSheetState extends State<_AiAdvisorSheet> {
   final TextEditingController _promptCtrl = TextEditingController();
   bool _loading = false;
-  int _loadingStep = 0; // 0: prep, 1: requesting, 2: formatting
+  int _loadingStep = 0;
   String? _error;
   Timer? _stepTimer;
 
@@ -69,7 +70,9 @@ class _AiAdvisorSheetState extends State<_AiAdvisorSheet> {
 
     final c = widget.controller;
     if (!c.aiConfig.isConfigured) {
-      setState(() => _error = '尚未配置 AI 接口密钥，请先在设置中填写 DeepSeek / OpenAI API Key');
+      setState(
+        () => _error = '尚未配置 AI 接口密钥，请先在设置中填写 DeepSeek / OpenAI API Key',
+      );
       return;
     }
 
@@ -97,7 +100,7 @@ class _AiAdvisorSheetState extends State<_AiAdvisorSheet> {
       if (!mounted) return;
       _stepTimer?.cancel();
       setState(() => _loadingStep = 2);
-      await Future<void>.delayed(const Duration(milliseconds: 180));
+      await Future<void>.delayed(const Duration(milliseconds: 160));
       if (!mounted) return;
       c.setLastAiReport(report);
       setState(() {
@@ -128,9 +131,9 @@ class _AiAdvisorSheetState extends State<_AiAdvisorSheet> {
         final report = c.lastAiReport;
 
         return DraggableScrollableSheet(
-          initialChildSize: 0.84,
+          initialChildSize: 0.86,
           minChildSize: 0.55,
-          maxChildSize: 0.95,
+          maxChildSize: 0.96,
           expand: false,
           builder: (context, scrollCtrl) {
             return Container(
@@ -142,7 +145,7 @@ class _AiAdvisorSheetState extends State<_AiAdvisorSheet> {
               ),
               child: Column(
                 children: [
-                  // Drag handle + Title
+                  // Drag handle + Header
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
                     child: Column(
@@ -199,6 +202,24 @@ class _AiAdvisorSheetState extends State<_AiAdvisorSheet> {
                                 ],
                               ),
                             ),
+                            if (report != null && !_loading)
+                              CompactIconAction(
+                                icon: LucideIcons.copy,
+                                tooltip: '复制完整建议',
+                                color: p.textSecondary,
+                                onTap: () async {
+                                  await Clipboard.setData(
+                                    ClipboardData(text: report.toPlainText()),
+                                  );
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('已复制 AI 健康建议'),
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
                             CompactIconAction(
                               icon: LucideIcons.settings2,
                               tooltip: '配置 AI 接口',
@@ -223,9 +244,8 @@ class _AiAdvisorSheetState extends State<_AiAdvisorSheet> {
                   Expanded(
                     child: ListView(
                       controller: scrollCtrl,
-                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
                       children: [
-                        // Current flagged abnormal metrics context strip
                         if (abnormal.isNotEmpty) ...[
                           Text(
                             '本次待关注指标',
@@ -252,10 +272,11 @@ class _AiAdvisorSheetState extends State<_AiAdvisorSheet> {
                                 ),
                                 child: Text(
                                   '${a.name} ${a.valueText} · ${a.bandLabel}',
-                                  style: AppTheme.monoNumeric(
+                                  style: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w700,
                                     color: fg,
+                                    fontFeatures: AppTheme.tabularFeatures,
                                   ),
                                 ),
                               );
@@ -272,7 +293,6 @@ class _AiAdvisorSheetState extends State<_AiAdvisorSheet> {
                             },
                           ),
                         ] else ...[
-                          // Suggested prompt chips (Audit AI UX #39)
                           Text(
                             '快捷分析建议',
                             style: TextStyle(
@@ -322,7 +342,6 @@ class _AiAdvisorSheetState extends State<_AiAdvisorSheet> {
                           ),
                           const SizedBox(height: 16),
 
-                          // Transparent multi-step progress (Audit AI UX #40)
                           if (_loading)
                             _ThinkingStepsCard(
                               step: _loadingStep,
@@ -358,7 +377,7 @@ class _AiAdvisorSheetState extends State<_AiAdvisorSheet> {
                               ),
                             )
                           else if (report != null)
-                            _StructuredReportView(report: report)
+                            _IntelligentReportView(report: report)
                           else
                             Container(
                               padding: const EdgeInsets.all(20),
@@ -375,7 +394,7 @@ class _AiAdvisorSheetState extends State<_AiAdvisorSheet> {
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    '点击上方快捷胶囊或输入问题，AI 将结合你的体成分数据给出针对性饮食与运动建议。',
+                                    '点击上方快捷胶囊或输入问题，AI 将结合你的体成分数据生成可视化健康调整方案。',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontSize: 13,
@@ -532,7 +551,7 @@ class _ThinkingStepsCard extends StatelessWidget {
     final steps = [
       '汇总最新体成分与不达标指标',
       '请求 $providerLabel 深度分析与归因',
-      '整理结构化饮食与运动调整方案',
+      '生成结构化健康调整卡片',
     ];
 
     return Container(
@@ -586,8 +605,9 @@ class _ThinkingStepsCard extends StatelessWidget {
   }
 }
 
-class _StructuredReportView extends StatelessWidget {
-  const _StructuredReportView({required this.report});
+/// Intelligent structured UI renderer for AI health reports (zero raw JSON).
+class _IntelligentReportView extends StatelessWidget {
+  const _IntelligentReportView({required this.report});
   final AiHealthReport report;
 
   @override
@@ -606,7 +626,7 @@ class _StructuredReportView extends StatelessWidget {
           report.rawFallbackText,
           style: TextStyle(
             fontSize: 13.5,
-            height: 1.55,
+            height: 1.6,
             color: p.textPrimary,
           ),
         ),
@@ -616,13 +636,16 @@ class _StructuredReportView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Summary Card
+        // 1. Executive Summary Card (clean calibrated accentSoft surface)
         if (report.summary.isNotEmpty)
           Container(
-            padding: const EdgeInsets.all(15),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: p.accentSoft.withValues(alpha: p.isDark ? 0.16 : 0.75),
-              borderRadius: BorderRadius.circular(16),
+              color: p.accentSoft,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: p.adaptiveAccent.withValues(alpha: 0.22),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -667,79 +690,158 @@ class _StructuredReportView extends StatelessWidget {
             ),
           ),
 
-        // 2. Flagged Indicators Breakdown
+        // 2. Quantitative Daily Action KPI Strip (Calories + Water)
+        if (report.dailyKcal.isNotEmpty || report.dailyWater.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              if (report.dailyKcal.isNotEmpty)
+                Expanded(
+                  child: _MiniKpiCard(
+                    icon: LucideIcons.flame,
+                    label: '每日建议热量',
+                    value: report.dailyKcal,
+                    tint: p.warning,
+                    softTint: p.warningSoft,
+                  ),
+                ),
+              if (report.dailyKcal.isNotEmpty && report.dailyWater.isNotEmpty)
+                const SizedBox(width: 10),
+              if (report.dailyWater.isNotEmpty)
+                Expanded(
+                  child: _MiniKpiCard(
+                    icon: LucideIcons.droplets,
+                    label: '每日建议饮水',
+                    value: report.dailyWater,
+                    tint: p.info,
+                    softTint: p.infoSoft,
+                  ),
+                ),
+            ],
+          ),
+        ],
+
+        // 3. Individual Indicator Diagnosis Cards
         if (report.indicators.isNotEmpty) ...[
           const SizedBox(height: 14),
-          _ReportBlock(
-            icon: LucideIcons.activity,
-            title: '重点指标解读',
-            child: Column(
-              children: report.indicators.map((item) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+          _SectionHeading(icon: LucideIcons.activity, title: '重点指标逐项解读'),
+          const SizedBox(height: 8),
+          ...report.indicators.map((item) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: p.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: p.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 4,
+                          height: 15,
+                          decoration: BoxDecoration(
+                            color: p.adaptiveAccent,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            item.metric,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: p.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (item.analysis.isNotEmpty) ...[
+                      const SizedBox(height: 6),
                       Text(
-                        item.metric,
+                        item.analysis,
                         style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: p.textPrimary,
+                          fontSize: 13,
+                          color: p.textSecondary,
+                          height: 1.5,
                         ),
                       ),
-                      if (item.analysis.isNotEmpty) ...[
-                        const SizedBox(height: 3),
-                        Text(
-                          item.analysis,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: p.textSecondary,
-                            height: 1.45,
-                          ),
-                        ),
-                      ],
-                      if (item.action.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          '建议：${item.action}',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: p.adaptiveAccent,
-                            height: 1.45,
-                          ),
-                        ),
-                      ],
                     ],
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
+                    if (item.action.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: p.surface,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: p.border),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Icon(
+                                LucideIcons.arrowRight,
+                                size: 13.5,
+                                color: p.adaptiveAccent,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                item.action,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: p.textPrimary,
+                                  height: 1.45,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          }),
         ],
 
-        // 3. Diet Tips
+        // 4. Numbered Diet Action Plan
         if (report.dietTips.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           _ReportBlock(
             icon: LucideIcons.utensils,
-            title: '饮食调整建议',
-            child: _BulletList(items: report.dietTips),
+            title: '饮食调整方案',
+            child: _NumberedList(items: report.dietTips),
           ),
         ],
 
-        // 4. Exercise Tips
+        // 5. Numbered Exercise & Lifestyle Prescription
         if (report.exerciseTips.isNotEmpty) ...[
           const SizedBox(height: 12),
           _ReportBlock(
             icon: LucideIcons.dumbbell,
-            title: '运动与作息建议',
-            child: _BulletList(items: report.exerciseTips),
+            title: '运动与作息处方',
+            child: _NumberedList(items: report.exerciseTips),
           ),
         ],
 
-        // 5. Stage Goal
+        // 6. Stage Goal Banner
         if (report.stageGoal.isNotEmpty) ...[
           const SizedBox(height: 12),
           _ReportBlock(
@@ -749,7 +851,7 @@ class _StructuredReportView extends StatelessWidget {
               report.stageGoal,
               style: TextStyle(
                 fontSize: 13,
-                height: 1.5,
+                height: 1.55,
                 color: p.textPrimary,
               ),
             ),
@@ -758,10 +860,105 @@ class _StructuredReportView extends StatelessWidget {
 
         const SizedBox(height: 12),
         Text(
-          '以上建议由 ${report.modelName} 基于体脂秤数据生成，仅供健康管理参考，不替代专业医疗诊断。',
+          '以上建议由 ${report.modelName} 基于体脂秤数据生成，仅供日常健康管理参考，不替代专业医疗诊断。',
           style: TextStyle(fontSize: 11, color: p.textMuted),
         ),
       ],
+    );
+  }
+}
+
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.icon, required this.title});
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Row(
+      children: [
+        Icon(icon, size: 15, color: p.adaptiveAccent),
+        const SizedBox(width: 7),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w700,
+            color: p.textPrimary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MiniKpiCard extends StatelessWidget {
+  const _MiniKpiCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.tint,
+    required this.softTint,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color tint;
+  final Color softTint;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: p.surfaceSubtle,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: p.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: softTint,
+                  borderRadius: BorderRadius.circular(7),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, size: 13, color: tint),
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11.5, color: p.textMuted),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: AppTheme.monoNumeric(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: p.textPrimary,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -782,7 +979,7 @@ class _ReportBlock extends StatelessWidget {
     final p = context.palette;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: p.surfaceSubtle,
         borderRadius: BorderRadius.circular(16),
@@ -791,21 +988,8 @@ class _ReportBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(icon, size: 15, color: p.adaptiveAccent),
-              const SizedBox(width: 7),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  color: p.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 9),
+          _SectionHeading(icon: icon, title: title),
+          const SizedBox(height: 10),
           child,
         ],
       ),
@@ -813,8 +997,8 @@ class _ReportBlock extends StatelessWidget {
   }
 }
 
-class _BulletList extends StatelessWidget {
-  const _BulletList({required this.items});
+class _NumberedList extends StatelessWidget {
+  const _NumberedList({required this.items});
   final List<String> items;
 
   @override
@@ -822,30 +1006,37 @@ class _BulletList extends StatelessWidget {
     final p = context.palette;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: items.map((line) {
+      children: List.generate(items.length, (i) {
         return Padding(
-          padding: const EdgeInsets.only(bottom: 6),
+          padding: EdgeInsets.only(bottom: i == items.length - 1 ? 0 : 10),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Container(
-                  width: 5,
-                  height: 5,
-                  decoration: BoxDecoration(
+              Container(
+                width: 22,
+                height: 22,
+                margin: const EdgeInsets.only(top: 1),
+                decoration: BoxDecoration(
+                  color: p.accentSoft,
+                  borderRadius: BorderRadius.circular(7),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  '0${i + 1}',
+                  style: AppTheme.monoNumeric(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
                     color: p.adaptiveAccent,
-                    shape: BoxShape.circle,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  line,
+                  items[i],
                   style: TextStyle(
                     fontSize: 13,
-                    height: 1.5,
+                    height: 1.55,
                     color: p.textPrimary,
                   ),
                 ),
@@ -853,7 +1044,7 @@ class _BulletList extends StatelessWidget {
             ],
           ),
         );
-      }).toList(),
+      }),
     );
   }
 }
