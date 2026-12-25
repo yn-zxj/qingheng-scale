@@ -262,10 +262,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('历史记录'), findsOneWidget);
 
-      // Toggle a second metric ('体脂率') onto the multi-curve overlay chart
+      // Switch metric on single-metric chart ('体脂率')
       await tester.tap(find.text('体脂率').last);
       await tester.pump(const Duration(milliseconds: 250));
-      expect(find.text('多线对比'), findsOneWidget);
+      expect(find.text('历史记录'), findsOneWidget);
 
       await tester.tap(find.text('平衡'));
       await tester.pump(const Duration(milliseconds: 300));

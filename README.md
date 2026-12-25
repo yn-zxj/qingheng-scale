@@ -21,7 +21,7 @@
 <table>
   <tr>
     <td align="center"><img src="docs/screenshots/01_home_light.png" width="180" alt="首页实时称重与体成分" /><br/><sub><b>首页 · 实时称重 & 体成分</b></sub></td>
-    <td align="center"><img src="docs/screenshots/02_trends.png" width="180" alt="多指标彩色趋势曲线" /><br/><sub><b>趋势 · 多线彩色叠加</b></sub></td>
+    <td align="center"><img src="docs/screenshots/02_trends.png" width="180" alt="单指标彩色趋势曲线" /><br/><sub><b>趋势 · 单指标彩色曲线</b></sub></td>
     <td align="center"><img src="docs/screenshots/03_balance.png" width="180" alt="闭眼单脚平衡力测试" /><br/><sub><b>平衡 · 闭眼单脚计时</b></sub></td>
     <td align="center"><img src="docs/screenshots/04_tools.png" width="180" alt="小物件称重与家庭成员" /><br/><sub><b>小物件去皮 & 家庭成员</b></sub></td>
     <td align="center"><img src="docs/screenshots/05_ai_advisor.png" width="180" alt="AI 健康顾问" /><br/><sub><b>AI 健康顾问 · 指标解读</b></sub></td>
