@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/icon/app_icon.png" width="96" height="96" alt="轻衡 App 图标" />
+  <img src="docs/app_icon_rounded.png" width="96" height="96" alt="轻衡 App 图标" />
   <h1>轻衡 · QingHeng Scale</h1>
   <p>专为 <strong>小米体脂秤 2（XMTZC05HM / MIBFS）</strong> 打造的极简、纯本地 Flutter 体重与体成分管理 App</p>
   <p>
