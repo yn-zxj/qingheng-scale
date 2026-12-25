@@ -911,21 +911,35 @@ class _MiniKpiCard extends StatelessWidget {
   final Color tint;
   final Color softTint;
 
-  /// Splits any trailing parenthetical note (e.g. "1700~1900 kcal（温和缺口）")
-  /// so the primary number always renders at identical font size across both cards.
-  (String main, String? note) _splitValue(String text) {
-    final trimmed = text.trim();
-    final match = RegExp(r'^([^（(]+?)\s*[（(](.+)[）)]$').firstMatch(trimmed);
-    if (match != null) {
-      return (match.group(1)!.trim(), match.group(2)!.trim());
+  /// Extracts primary numeric range, trailing unit (e.g. kcal / L / ml),
+  /// and optional parenthetical note so both KPI cards stay single-line and aligned.
+  ({String number, String unit, String? note}) _parseValue(String text) {
+    var main = text.trim();
+    String? note;
+    final parenMatch = RegExp(r'^([^（(]+?)\s*[（(](.+)[）)]$').firstMatch(main);
+    if (parenMatch != null) {
+      main = parenMatch.group(1)!.trim();
+      note = parenMatch.group(2)!.trim();
     }
-    return (trimmed, null);
+
+    final unitMatch = RegExp(
+      r'^(.+?)\s*(kcal|千卡|大卡|ml|mL|L|升|g|kg|斤|%)$',
+      caseSensitive: false,
+    ).firstMatch(main);
+    if (unitMatch != null) {
+      return (
+        number: unitMatch.group(1)!.trim(),
+        unit: unitMatch.group(2)!.trim(),
+        note: note,
+      );
+    }
+    return (number: main, unit: '', note: note);
   }
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final (mainVal, note) = _splitValue(rawValue);
+    final parsed = _parseValue(rawValue);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -936,7 +950,7 @@ class _MiniKpiCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           Row(
             children: [
@@ -966,21 +980,41 @@ class _MiniKpiCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            mainVal,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppTheme.monoNumeric(
-              fontSize: 16,
-              height: 1.2,
-              fontWeight: FontWeight.w800,
-              color: p.textPrimary,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Flexible(
+                child: Text(
+                  parsed.number,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.monoNumeric(
+                    fontSize: 17,
+                    height: 1.15,
+                    letterSpacing: -0.6,
+                    fontWeight: FontWeight.w800,
+                    color: p.textPrimary,
+                  ),
+                ),
+              ),
+              if (parsed.unit.isNotEmpty) ...[
+                const SizedBox(width: 4),
+                Text(
+                  parsed.unit,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: p.textMuted,
+                  ),
+                ),
+              ],
+            ],
           ),
-          if (note != null && note.isNotEmpty) ...[
+          if (parsed.note != null && parsed.note!.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              note,
+              parsed.note!,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
